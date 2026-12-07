@@ -56,7 +56,7 @@ export default async function handler(req, res) {
 
     const data = await r.json()
     res.setHeader('Content-Type', 'application/json')
-    res.setHeader('Cache-Control', 's-maxage=3600')
+    res.setHeader('Cache-Control', 'public, s-maxage=43200, stale-while-revalidate=86400') // 12h at the CDN: this data changes at most daily
     return res.status(200).json(data)
   } catch (e) {
     return res.status(500).json({ error: e.message })
