@@ -27,7 +27,13 @@ export default async function handler(req, res) {
     });
     const text = await r.text();
     res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-    res.setHeader('Cache-Control', 's-maxage=3600'); // cache 1 hour at CDN
+    // Savant answers change at most daily, so let the CDN reuse one for 12 hours instead of
+    // re-running this function and re-sending multi-MB CSVs. Don't keep an error that long.
+    if (!r.ok) {
+      res.setHeader('Cache-Control', 's-maxage=60');
+      return res.status(r.status).send(text);
+    }
+    res.setHeader('Cache-Control', 'public, s-maxage=43200, stale-while-revalidate=86400');
     return res.status(200).send(text);
   } catch (e) {
     return res.status(500).json({ error: e.message });

@@ -20,7 +20,7 @@ export default async function handler(req, res) {
     if (!r.ok) return res.status(r.status).json({ error: `BP Hitting API returned ${r.status}` });
     const json = await r.json();
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
-    res.setHeader('Cache-Control', 's-maxage=3600');
+    res.setHeader('Cache-Control', 'public, s-maxage=43200, stale-while-revalidate=86400'); // 12h at the CDN: this data changes at most daily
     return res.status(200).json(json);
   } catch (e) {
     return res.status(500).json({ error: e.message });
